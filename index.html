@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Это я</title>
+    <style>
+      :root {
+        --ink: #423653;
+        --muted: #756d83;
+        --soft: #fbf8ff;
+        --surface: #ffffff;
+        --line: #ded2f1;
+        --line-strong: #c9b7e3;
+        --accent: #9d7dc1;
+        --accent-dark: #705591;
+        --accent-soft: #eee7fa;
+        --danger: #ae5570;
+        --shadow: 0 18px 45px rgba(85, 61, 111, 0.11);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: #f5f0fb;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.55;
+      }
+
+      body.is-loading {
+        overflow: hidden;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f5f0fb;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 420ms ease, visibility 420ms ease;
+      }
+
+      .loading-screen.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loading-content {
+        display: grid;
+        justify-items: center;
+        width: min(310px, 100%);
+        text-align: center;
+      }
+
+      .loading-orb {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 92px;
+        height: 92px;
+        margin-bottom: 24px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 28%, #f8f1ff 0 15%, #d7c5eb 42%, #a783c8 100%);
+        box-shadow: 0 17px 35px rgba(128, 91, 164, 0.22);
+        animation: loading-breathe 1.7s ease-in-out infinite;
+      }
+
+      .loading-ring {
+        position: absolute;
+        inset: -17px;
+        border: 1px solid rgba(157, 125, 193, 0.38);
+        border-radius: 50%;
+        animation: loading-ring 2.4s ease-out infinite;
+      }
+
+      .loading-ring::after {
+        position: absolute;
+        top: 9px;
+        right: 13px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #c7a9e4;
+        content: "";
+      }
+
+      .loading-title {
+        margin: 0 0 7px;
+        color: var(--ink);
+        font-size: 1.65rem;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      .loading-message {
+        min-height: 1.6em;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        transition: opacity 180ms ease;
+      }
+
+      @keyframes loading-breathe {
+        0%,
+        100% {
+          transform: scale(0.92);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+      }
+
+      @keyframes loading-ring {
+        0% {
+          opacity: 0.1;
+          transform: scale(0.86);
+        }
+        55% {
+          opacity: 0.75;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.13);
+        }
+      }
+
+      fieldset {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .progress-shell {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 1px solid rgba(222, 210, 241, 0.92);
+        background: rgba(251, 248, 255, 0.94);
+        backdrop-filter: blur(14px);
+      }
+
+      .progress-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        width: min(900px, calc(100% - 36px));
+        margin: 0 auto;
+        padding: 12px 0 9px;
+      }
+
+      .brand {
+        color: var(--ink);
+        font-size: 0.98rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .progress-copy {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+
+      .progress-track {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        background: var(--accent-soft);
+      }
+
+      .progress-bar {
+        width: 6.67%;
+        height: 100%;
+        background: var(--accent);
+        transition: width 180ms ease;
+      }
+
+      .page {
+        width: min(900px, calc(100% - 36px));
+        margin: 0 auto;
+        padding: 72px 0 80px;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 46px;
+        padding: clamp(28px, 5vw, 54px);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--soft);
+        box-shadow: var(--shadow);
+      }
+
+      .title-heart {
+        display: inline-block;
+        color: var(--accent-dark);
+        font-weight: 500;
+        transform: translateY(-0.08em);
+      }
+
+      .hero-decoration {
+        position: absolute;
+        top: 26px;
+        right: clamp(22px, 5vw, 52px);
+        color: var(--accent);
+        font-size: clamp(2rem, 5vw, 3.4rem);
+        opacity: 0.42;
+        transform: rotate(-10deg);
+        user-select: none;
+      }
+
+      .eyebrow,
+      .section-kicker {
+        margin: 0 0 10px;
+        color: var(--accent-dark);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 560px;
+        margin-bottom: 12px;
+        color: var(--ink);
+        font-size: clamp(2.35rem, 6vw, 4.7rem);
+        font-weight: 700;
+        letter-spacing: -0.06em;
+        line-height: 0.98;
+      }
+
+      .hero-lede {
+        max-width: 560px;
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .section {
+        margin: 0 0 38px;
+        scroll-margin-top: 80px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      h2 {
+        margin-bottom: 0;
+        font-size: clamp(1.35rem, 3vw, 1.85rem);
+        letter-spacing: -0.03em;
+      }
+
+      .section-symbol {
+        display: inline-block;
+        margin-left: 7px;
+        color: var(--accent);
+        font-size: 0.72em;
+        font-weight: 500;
+        transform: translateY(-0.08em);
+      }
+
+      .section-note {
+        max-width: 260px;
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+        text-align: right;
+      }
+
+      .question {
+        position: relative;
+        margin: 0 0 16px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: 0 7px 22px rgba(85, 61, 111, 0.05);
+        scroll-margin-top: 84px;
+      }
+
+      .question:last-child {
+        margin-bottom: 0;
+      }
+
+      .question.is-invalid {
+        border-color: rgba(174, 85, 112, 0.7);
+      }
+
+      .question-label {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 650;
+      }
+
+      .question-number {
+        display: inline-block;
+        margin-right: 7px;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        vertical-align: 0.08em;
+      }
+
+      .required-mark {
+        color: var(--accent-dark);
+      }
+
+      .text-input,
+      .text-area {
+        width: 100%;
+        border: 1px solid var(--line-strong);
+        border-radius: 11px;
+        outline: none;
+        background: #fff;
+        color: var(--ink);
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .text-input {
+        min-height: 46px;
+        padding: 10px 13px;
+      }
+
+      .text-area {
+        min-height: 104px;
+        padding: 12px 13px;
+        resize: vertical;
+      }
+
+      .text-input::placeholder,
+      .text-area::placeholder {
+        color: #aa9cbd;
+      }
+
+      .text-input:focus,
+      .text-area:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(157, 125, 193, 0.16);
+      }
+
+      .choice-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+
+      .choice {
+        position: relative;
+      }
+
+      .choice input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .choice label {
+        display: block;
+        padding: 9px 13px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.25;
+        transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+
+      .choice label:hover {
+        border-color: var(--accent);
+        color: var(--accent-dark);
+        transform: translateY(-1px);
+      }
+
+      .choice input:focus-visible + label {
+        outline: 3px solid rgba(157, 125, 193, 0.28);
+        outline-offset: 2px;
+      }
+
+      .choice input:checked + label {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+      }
+
+      .field-hint {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .custom-answer {
+        margin-top: 13px;
+      }
+
+      .custom-answer .text-input {
+        min-height: 42px;
+      }
+
+      .error-message {
+        display: none;
+        margin: 11px 0 0;
+        color: var(--danger);
+        font-size: 0.82rem;
+      }
+
+      .question.is-invalid .error-message {
+        display: block;
+      }
+
+      .submit-area {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 46px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--soft);
+      }
+
+      .submit-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .submit-button,
+      .restart-button {
+        min-height: 46px;
+        padding: 10px 19px;
+        border: 1px solid var(--accent-dark);
+        border-radius: 11px;
+        background: var(--accent-dark);
+        color: #fff;
+        font-weight: 700;
+        transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      }
+
+      .submit-button:hover,
+      .restart-button:hover {
+        background: #5d437c;
+        box-shadow: 0 8px 18px rgba(112, 85, 145, 0.2);
+        transform: translateY(-1px);
+      }
+
+      .submit-button:focus-visible,
+      .restart-button:focus-visible {
+        outline: 3px solid rgba(157, 125, 193, 0.3);
+        outline-offset: 3px;
+      }
+
+      .success {
+        padding: clamp(34px, 6vw, 70px);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--soft);
+        box-shadow: var(--shadow);
+        text-align: center;
+      }
+
+      .success-mark {
+        display: grid;
+        place-items: center;
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 19px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .success h2 {
+        margin-bottom: 10px;
+      }
+
+      .success p {
+        max-width: 470px;
+        margin: 0 auto 25px;
+        color: var(--muted);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 640px) {
+        .progress-inner,
+        .page {
+          width: min(100% - 24px, 900px);
+        }
+
+        .progress-inner {
+          padding: 11px 0 8px;
+        }
+
+        .progress-copy {
+          gap: 6px;
+          font-size: 0.72rem;
+        }
+
+        .page {
+          padding-top: 30px;
+          padding-bottom: 48px;
+        }
+
+        .hero {
+          margin-bottom: 32px;
+          border-radius: 21px;
+        }
+
+        .section-heading,
+        .submit-area {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .section-note {
+          max-width: none;
+          text-align: left;
+        }
+
+        .question {
+          padding: 18px;
+          border-radius: 15px;
+        }
+
+        .submit-button,
+        .restart-button {
+          width: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .loading-orb,
+        .loading-ring {
+          animation: none;
+        }
+
+        .loading-screen,
+        .loading-message {
+          transition: none;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="is-loading">
+    <div class="loading-screen" id="loading-screen" role="status" aria-live="polite" aria-label="Загрузка анкеты">
+      <div class="loading-content">
+        <div class="loading-orb" aria-hidden="true">
+          <span class="loading-ring"></span>
+        </div>
+        <p class="loading-title">Это я, Ангела <span class="title-heart" aria-hidden="true">♡</span></p>
+        <p class="loading-message" id="loading-message">Собираем твою историю…</p>
+      </div>
+    </div>
+    <noscript><style>.loading-screen { display: none; } body { overflow: auto; }</style></noscript>
+
+    <header class="progress-shell" aria-label="Прогресс анкеты">
+      <div class="progress-inner">
+        <div class="brand">Это я</div>
+        <div class="progress-copy">
+          <span id="current-section">Знакомство</span>
+          <span aria-hidden="true">·</span>
+          <strong id="progress-count">1/15</strong>
+        </div>
+      </div>
+      <div class="progress-track" id="progress-track" role="progressbar" aria-label="Прогресс заполнения анкеты" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">маленькая анкета о большом человеке</p>
+        <h1 id="page-title">Это я <span class="title-heart" aria-hidden="true">♡</span></h1>
+        <p class="hero-lede">Расскажи о себе так, как тебе хочется: о привычках, любимых вещах, людях рядом и мечтах.</p>
+        <span class="hero-decoration" aria-hidden="true">♡</span>
+      </section>
+
+      <form id="questionnaire" novalidate>
+        <section class="section" data-section="intro" aria-labelledby="section-intro">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">раздел 01</p>
+              <h2 id="section-intro">Знакомство <span class="section-symbol" aria-hidden="true">♡</span></h2>
+            </div>
+            <p class="section-note">Начнём с простого.</p>
+          </div>
+
+          <div class="question" data-question="1" data-required="true" data-validation="text">
+            <label class="question-label" for="answer-1"><span class="question-number">01</span>Как тебя называть — имя или псевдоним? <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="text-input" id="answer-1" name="answer-1" type="text" autocomplete="nickname" placeholder="Например, Маша или Лисёнок">
+            <p class="error-message" role="alert">Напиши имя или псевдоним.</p>
+          </div>
+
+          <div class="question" data-question="2" data-required="true" data-validation="text">
+            <label class="question-label" for="answer-2"><span class="question-number">02</span>Опиши себя тремя словами. <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="text-input" id="answer-2" name="answer-2" type="text" placeholder="Например, любопытная, спокойная, смешная">
+            <p class="error-message" role="alert">Добавь хотя бы несколько слов.</p>
+          </div>
+        </section>
+
+        <section class="section" data-section="character" aria-labelledby="section-character">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">раздел 02</p>
+              <h2 id="section-character">Характер и настроение <span class="section-symbol" aria-hidden="true">✦</span></h2>
+            </div>
+            <p class="section-note">Про то, что делает тебя тобой.</p>
+          </div>
+
+          <div class="question" data-question="3" data-required="true" data-validation="text">
+            <label class="question-label" for="answer-3"><span class="question-number">03</span>Что обычно делает твой день лучше? <span class="required-mark" aria-hidden="true">*</span></label>
+            <textarea class="text-area" id="answer-3" name="answer-3" placeholder="Расскажи пару слов или короткую историю..."></textarea>
+            <p class="error-message" role="alert">Поделись хотя бы одной мыслью.</p>
+          </div>
+
+          <div class="question" data-question="4" data-required="true" data-validation="choice" data-choice-type="single">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">04</span>Какое своё качество ты ценишь? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q4-curious" name="answer-4" type="radio" value="любопытство"><label for="q4-curious">Любопытство</label></div>
+                <div class="choice"><input id="q4-kind" name="answer-4" type="radio" value="доброта"><label for="q4-kind">Доброта</label></div>
+                <div class="choice"><input id="q4-brave" name="answer-4" type="radio" value="смелость"><label for="q4-brave">Смелость</label></div>
+                <div class="choice"><input id="q4-humor" name="answer-4" type="radio" value="чувство юмора"><label for="q4-humor">Чувство юмора</label></div>
+                <div class="choice"><input id="q4-patience" name="answer-4" type="radio" value="терпение"><label for="q4-patience">Терпение</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-4-custom">Свой вариант качества</label><input class="text-input" id="answer-4-custom" name="answer-4-custom" type="text" placeholder="Или напиши свой вариант"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери качество или напиши свой вариант.</p>
+          </div>
+        </section>
+
+        <section class="section" data-section="food" aria-labelledby="section-food">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">раздел 03</p>
+              <h2 id="section-food">Еда и маленькие радости <span class="section-symbol" aria-hidden="true">·</span></h2>
+            </div>
+            <p class="section-note">Вкусы у всех разные — и это прекрасно.</p>
+          </div>
+
+          <div class="question" data-question="5" data-required="true" data-validation="choice" data-choice-type="multiple">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">05</span>Какое блюдо ты готов есть часто? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q5-pasta" name="answer-5" type="checkbox" value="паста"><label for="q5-pasta">Паста</label></div>
+                <div class="choice"><input id="q5-pizza" name="answer-5" type="checkbox" value="пицца"><label for="q5-pizza">Пицца</label></div>
+                <div class="choice"><input id="q5-soup" name="answer-5" type="checkbox" value="суп"><label for="q5-soup">Суп</label></div>
+                <div class="choice"><input id="q5-sushi" name="answer-5" type="checkbox" value="роллы"><label for="q5-sushi">Роллы</label></div>
+                <div class="choice"><input id="q5-home" name="answer-5" type="checkbox" value="домашняя еда"><label for="q5-home">Домашняя еда</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-5-custom">Свой вариант блюда</label><input class="text-input" id="answer-5-custom" name="answer-5-custom" type="text" placeholder="Или добавь своё блюдо"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери блюдо или добавь свой вариант.</p>
+          </div>
+
+          <div class="question" data-question="6" data-required="true" data-validation="choice" data-choice-type="multiple">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">06</span>Какие вкусы или продукты тебе совсем не нравятся? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q6-spicy" name="answer-6" type="checkbox" value="острое"><label for="q6-spicy">Острое</label></div>
+                <div class="choice"><input id="q6-sweet" name="answer-6" type="checkbox" value="слишком сладкое"><label for="q6-sweet">Слишком сладкое</label></div>
+                <div class="choice"><input id="q6-fish" name="answer-6" type="checkbox" value="рыба"><label for="q6-fish">Рыба</label></div>
+                <div class="choice"><input id="q6-mushrooms" name="answer-6" type="checkbox" value="грибы"><label for="q6-mushrooms">Грибы</label></div>
+                <div class="choice"><input id="q6-none" name="answer-6" type="checkbox" value="особых нелюбимых продуктов нет"><label for="q6-none">Всё нравится</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-6-custom">Свой вариант продукта</label><input class="text-input" id="answer-6-custom" name="answer-6-custom" type="text" placeholder="Или напиши свой вариант"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери вариант или добавь свой ответ.</p>
+          </div>
+        </section>
+
+        <section class="section" data-section="hobbies" aria-labelledby="section-hobbies">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">раздел 04</p>
+              <h2 id="section-hobbies">Увлечения и свободное время <span class="section-symbol" aria-hidden="true">✧</span></h2>
+            </div>
+            <p class="section-note">То, к чему хочется возвращаться.</p>
+          </div>
+
+          <div class="question" data-question="7" data-required="true" data-validation="choice" data-choice-type="multiple">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">07</span>Чем ты любишь заниматься в свободное время? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q7-sport" name="answer-7" type="checkbox" value="спорт"><label for="q7-sport">Спорт</label></div>
+                <div class="choice"><input id="q7-art" name="answer-7" type="checkbox" value="рисование и творчество"><label for="q7-art">Творчество</label></div>
+                <div class="choice"><input id="q7-games" name="answer-7" type="checkbox" value="игры"><label for="q7-games">Игры</label></div>
+                <div class="choice"><input id="q7-reading" name="answer-7" type="checkbox" value="чтение"><label for="q7-reading">Чтение</label></div>
+                <div class="choice"><input id="q7-friends" name="answer-7" type="checkbox" value="встречи с друзьями"><label for="q7-friends">Друзья</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-7-custom">Своё увлечение</label><input class="text-input" id="answer-7-custom" name="answer-7-custom" type="text" placeholder="Или добавь своё увлечение"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери увлечение или добавь свой вариант.</p>
+          </div>
+
+          <div class="question" data-question="8" data-required="true" data-validation="choice" data-choice-type="single">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">08</span>Как выглядит твой идеальный выходной? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q8-home" name="answer-8" type="radio" value="уютно дома"><label for="q8-home">Уютно дома</label></div>
+                <div class="choice"><input id="q8-adventure" name="answer-8" type="radio" value="новое приключение"><label for="q8-adventure">Новое приключение</label></div>
+                <div class="choice"><input id="q8-friends" name="answer-8" type="radio" value="встреча с друзьями"><label for="q8-friends">С друзьями</label></div>
+                <div class="choice"><input id="q8-sleep" name="answer-8" type="radio" value="выспаться и ничего не планировать"><label for="q8-sleep">Выспаться</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-8-custom">Свой вариант выходного</label><input class="text-input" id="answer-8-custom" name="answer-8-custom" type="text" placeholder="Или опиши свой вариант"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери вариант или опиши свой выходной.</p>
+          </div>
+        </section>
+
+        <section class="section" data-section="culture" aria-labelledby="section-culture">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">раздел 05</p>
+              <h2 id="section-culture">Музыка, фильмы и книги <span class="section-symbol" aria-hidden="true">♪</span></h2>
+            </div>
+            <p class="section-note">Рекомендации, которыми хочется поделиться.</p>
+          </div>
+
+          <div class="question" data-question="9" data-required="true" data-validation="choice" data-choice-type="multiple">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">09</span>Какую музыку ты слушаешь? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q9-pop" name="answer-9" type="checkbox" value="поп"><label for="q9-pop">Поп</label></div>
+                <div class="choice"><input id="q9-rock" name="answer-9" type="checkbox" value="рок"><label for="q9-rock">Рок</label></div>
+                <div class="choice"><input id="q9-rap" name="answer-9" type="checkbox" value="рэп"><label for="q9-rap">Рэп</label></div>
+                <div class="choice"><input id="q9-classic" name="answer-9" type="checkbox" value="классика"><label for="q9-classic">Классика</label></div>
+                <div class="choice"><input id="q9-other" name="answer-9" type="checkbox" value="другое"><label for="q9-other">Другое</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-9-custom">Своя музыка</label><input class="text-input" id="answer-9-custom" name="answer-9-custom" type="text" placeholder="Исполнитель, песня или свой жанр"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери музыкальный жанр или добавь свой ответ.</p>
+          </div>
+
+          <div class="question" data-question="10" data-required="true" data-validation="text">
+            <label class="question-label" for="answer-10"><span class="question-number">10</span>Какой фильм или сериал можешь посоветовать? <span class="required-mark" aria-hidden="true">*</span></label>
+            <input class="text-input" id="answer-10" name="answer-10" type="text" placeholder="Название и, если хочется, пара слов о нём">
+            <p class="error-message" role="alert">Напиши название фильма или сериала.</p>
+          </div>
+
+          <div class="question" data-question="11" data-required="true" data-validation="text">
+            <label class="question-label" for="answer-11"><span class="question-number">11</span>Есть ли книга, игра или история, которая тебе запомнилась? <span class="required-mark" aria-hidden="true">*</span></label>
+            <textarea class="text-area" id="answer-11" name="answer-11" placeholder="Поделись названием или воспоминанием..."></textarea>
+            <p class="error-message" role="alert">Напиши название или короткий ответ.</p>
+          </div>
+        </section>
+
+        <section class="section" data-section="personal" aria-labelledby="section-personal">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">раздел 06</p>
+              <h2 id="section-personal">Люди рядом и мечты <span class="section-symbol" aria-hidden="true">♡</span></h2>
+            </div>
+            <p class="section-note">Личные вопросы можно закрыть одним нажатием.</p>
+          </div>
+
+          <div class="question" data-question="12" data-required="true" data-validation="choice" data-choice-type="multiple">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">12</span>Что ты больше всего ценишь в дружбе? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q12-honesty" name="answer-12" type="checkbox" value="честность"><label for="q12-honesty">Честность</label></div>
+                <div class="choice"><input id="q12-support" name="answer-12" type="checkbox" value="поддержка"><label for="q12-support">Поддержка</label></div>
+                <div class="choice"><input id="q12-humor" name="answer-12" type="checkbox" value="юмор"><label for="q12-humor">Юмор</label></div>
+                <div class="choice"><input id="q12-trust" name="answer-12" type="checkbox" value="доверие"><label for="q12-trust">Доверие</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-12-custom">Свой ответ о дружбе</label><input class="text-input" id="answer-12-custom" name="answer-12-custom" type="text" placeholder="Или добавь свой вариант"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери ценность или добавь свой ответ.</p>
+          </div>
+
+          <div class="question" data-question="13" data-required="true" data-validation="choice" data-choice-type="single">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">13</span>Есть ли у вашей семьи любимая традиция или занятие вместе? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q13-yes" name="answer-13" type="radio" value="да"><label for="q13-yes">Да</label></div>
+                <div class="choice"><input id="q13-no" name="answer-13" type="radio" value="нет"><label for="q13-no">Нет</label></div>
+                <div class="choice"><input id="q13-skip" name="answer-13" type="radio" value="не хочу отвечать"><label for="q13-skip">Не хочу отвечать</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-13-custom">Описание семейной традиции</label><input class="text-input" id="answer-13-custom" name="answer-13-custom" type="text" placeholder="Если хочется, расскажи немного"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери один из вариантов.</p>
+          </div>
+
+          <div class="question" data-question="14" data-required="true" data-validation="choice" data-choice-type="single">
+            <fieldset>
+              <legend class="question-label"><span class="question-number">14</span>Есть ли у тебя питомец или животное, о котором ты мечтаешь? <span class="required-mark" aria-hidden="true">*</span></legend>
+              <div class="choice-grid">
+                <div class="choice"><input id="q14-have" name="answer-14" type="radio" value="есть питомец"><label for="q14-have">У меня есть питомец</label></div>
+                <div class="choice"><input id="q14-dream" name="answer-14" type="radio" value="мечтаю о питомце"><label for="q14-dream">Мечтаю о питомце</label></div>
+                <div class="choice"><input id="q14-no" name="answer-14" type="radio" value="нет"><label for="q14-no">Нет</label></div>
+                <div class="choice"><input id="q14-skip" name="answer-14" type="radio" value="не хочу отвечать"><label for="q14-skip">Не хочу отвечать</label></div>
+              </div>
+              <div class="custom-answer"><label class="sr-only" for="answer-14-custom">Имя питомца или животное мечты</label><input class="text-input" id="answer-14-custom" name="answer-14-custom" type="text" placeholder="Если хочется, напиши подробнее"></div>
+            </fieldset>
+            <p class="error-message" role="alert">Выбери один из вариантов.</p>
+          </div>
+
+          <div class="question" data-question="15" data-required="true" data-validation="text">
+            <label class="question-label" for="answer-15"><span class="question-number">15</span>О чём тебе хочется узнать, попробовать или помечтать в будущем? <span class="required-mark" aria-hidden="true">*</span></label>
+            <textarea class="text-area" id="answer-15" name="answer-15" placeholder="Большие или маленькие мечты — любые подходят..."></textarea>
+            <p class="error-message" role="alert">Напиши хотя бы одну мечту или желание.</p>
+          </div>
+        </section>
+
+        <div class="submit-area">
+          <p class="submit-note">Ответы не отправляются и не сохраняются. Это только твоя страница.</p>
+          <button class="submit-button" type="submit">Завершить анкету</button>
+        </div>
+      </form>
+
+      <section class="success" id="success" aria-labelledby="success-title" hidden>
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h2 id="success-title">Спасибо, что поделился собой</h2>
+        <p>Анкета заполнена на этой странице. Ответы никуда не отправлялись и исчезнут после перезагрузки.</p>
+        <button class="restart-button" id="restart-button" type="button">Заполнить ещё раз</button>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const loadingScreen = document.querySelector("#loading-screen");
+        const loadingMessage = document.querySelector("#loading-message");
+        const pageContent = document.querySelector("main");
+        const loadingMessages = [
+          "Собираем твою историю…",
+          "Добавляем немного мечтаний…",
+          "Почти готово…"
+        ];
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const loadingStartedAt = performance.now();
+        let loadingMessageTimer = null;
+        let loadingDismissed = false;
+
+        pageContent.setAttribute("aria-hidden", "true");
+        pageContent.inert = true;
+
+        if (!reducedMotion) {
+          let loadingMessageIndex = 0;
+          loadingMessageTimer = window.setInterval(() => {
+            loadingMessageIndex = (loadingMessageIndex + 1) % loadingMessages.length;
+            loadingMessage.style.opacity = "0";
+            window.setTimeout(() => {
+              loadingMessage.textContent = loadingMessages[loadingMessageIndex];
+              loadingMessage.style.opacity = "1";
+            }, 180);
+          }, 520);
+        }
+
+        const dismissLoadingScreen = () => {
+          if (loadingDismissed) return;
+          loadingDismissed = true;
+          const remainingTime = Math.max(0, 1450 - (performance.now() - loadingStartedAt));
+
+          window.setTimeout(() => {
+            if (loadingMessageTimer !== null) window.clearInterval(loadingMessageTimer);
+            document.body.classList.remove("is-loading");
+            pageContent.removeAttribute("aria-hidden");
+            pageContent.inert = false;
+            loadingScreen.classList.add("is-hidden");
+            window.setTimeout(() => loadingScreen.remove(), reducedMotion ? 0 : 460);
+          }, remainingTime);
+        };
+
+        if (document.readyState === "complete") {
+          dismissLoadingScreen();
+        } else {
+          window.addEventListener("load", dismissLoadingScreen, { once: true });
+        }
+
+        const form = document.querySelector("#questionnaire");
+        const success = document.querySelector("#success");
+        const restartButton = document.querySelector("#restart-button");
+        const questions = [...document.querySelectorAll(".question")];
+        const progressBar = document.querySelector("#progress-bar");
+        const progressTrack = document.querySelector("#progress-track");
+        const progressCount = document.querySelector("#progress-count");
+        const currentSection = document.querySelector("#current-section");
+        const sectionNames = {
+          intro: "Знакомство",
+          character: "Характер",
+          food: "Еда",
+          hobbies: "Увлечения",
+          culture: "Культура",
+          personal: "Люди и мечты"
+        };
+
+        const getQuestionValue = (question) => {
+          const validation = question.dataset.validation;
+          if (validation === "text") {
+            return question.querySelector("input, textarea").value.trim();
+          }
+
+          const selected = question.querySelectorAll("input:checked");
+          const custom = question.querySelector(".custom-answer input");
+          return selected.length > 0 || Boolean(custom && custom.value.trim());
+        };
+
+        const setQuestionState = (question, isValid) => {
+          question.classList.toggle("is-invalid", !isValid);
+          question.setAttribute("aria-invalid", String(!isValid));
+        };
+
+        const validateForm = () => {
+          let firstInvalid = null;
+
+          questions.forEach((question) => {
+            const isValid = !question.dataset.required || getQuestionValue(question);
+            setQuestionState(question, isValid);
+            if (!isValid && !firstInvalid) {
+              firstInvalid = question;
+            }
+          });
+
+          if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+            const firstControl = firstInvalid.querySelector("input, textarea");
+            if (firstControl) firstControl.focus({ preventScroll: true });
+            return false;
+          }
+
+          return true;
+        };
+
+        const updateProgress = (question) => {
+          const questionNumber = Number(question.dataset.question);
+          const section = question.closest("[data-section]");
+          const percent = `${(questionNumber / questions.length) * 100}%`;
+          progressBar.style.width = percent;
+          progressCount.textContent = `${questionNumber}/${questions.length}`;
+          progressTrack.setAttribute("aria-valuenow", String(questionNumber));
+          currentSection.textContent = sectionNames[section.dataset.section];
+        };
+
+        questions.forEach((question) => {
+          question.addEventListener("input", () => setQuestionState(question, true));
+          question.addEventListener("change", () => setQuestionState(question, true));
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]) updateProgress(visible[0].target);
+        }, { rootMargin: "-30% 0px -55% 0px", threshold: 0 });
+
+        questions.forEach((question) => observer.observe(question));
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (!validateForm()) return;
+
+          form.hidden = true;
+          success.hidden = false;
+          success.tabIndex = -1;
+          success.focus();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        restartButton.addEventListener("click", () => {
+          form.reset();
+          questions.forEach((question) => setQuestionState(question, true));
+          success.hidden = true;
+          form.hidden = false;
+          updateProgress(questions[0]);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          document.querySelector("#answer-1").focus({ preventScroll: true });
+        });
+
+        updateProgress(questions[0]);
+      })();
+    </script>
+  </body>
+</html>
